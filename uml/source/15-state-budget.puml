@@ -1,0 +1,27 @@
+@startuml
+skinparam BackgroundColor #FFFFFF
+skinparam ArrowColor #2C655D
+skinparam shadowing false
+title ST-03 — Budget alert conditions
+state "Below Threshold" as Below
+state "Threshold Reached" as At
+state "Budget Exceeded" as Over
+state Evaluate <<choice>>
+[*] --> Evaluate : create budget or recalculate
+Evaluate --> Below : [spent × 100 < limit × threshold]
+Evaluate --> At : [at threshold and spent <= limit]
+Evaluate --> Over : [spent > limit]
+Below --> At : new total [at threshold] / record threshold
+At --> Over : new total [spent > limit] / record exceeded
+Below --> Over : new total [spent > limit] / record both
+Over --> At : new total [at threshold and spent <= limit]
+At --> Below : new total [below threshold]
+Over --> Below : new total [below threshold]
+Below --> [*] : delete budget
+At --> [*] : delete budget
+Over --> [*] : delete budget
+note bottom of At
+  Compare the prior and new condition
+  on changes to the budget or eligible expenses.
+end note
+@enduml

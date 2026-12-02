@@ -1,0 +1,112 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam ArrowColor #2C655D
+skinparam BackgroundColor #FFFFFF
+skinparam RoundCorner 12
+title Personal Assistant — Core class structure
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+package "Domain" {
+  abstract class Record {
+    +id: int
+    +kind: Kind
+    +title: String
+    +toMap(): Map
+    {static} +decode(id: int, kind: Kind, m: Map): Record
+  }
+  abstract class Commitment {
+    +start: DateTime
+    +end: DateTime
+    +note: String
+    +overlaps(other: Commitment): bool
+    +toMap(): Map
+  }
+  class Appointment {
+    +kind: Kind
+    +Appointment(id: int, title: String, start: DateTime, end: DateTime, note: String)
+  }
+  class Event {
+    +reminderMinutes: int?
+    +reminderAt: DateTime?
+    +toMap(): Map
+  }
+  class Task {
+    +due: String
+    +priority: Priority
+    +status: TaskStatus
+    +pending: bool
+    +toMap(): Map
+  }
+  class Goal {
+    +progress: int
+    +status: GoalStatus
+    +toMap(): Map
+  }
+  class Budget {
+    +from: String
+    +to: String
+    +amount: int
+    +threshold: int
+    +category: Category?
+    +covers(day: String): bool
+    +matches(expense: Expense): bool
+    +reached(spent: int): bool
+    +toMap(): Map
+  }
+  class Expense {
+    +date: String
+    +amount: int
+    +category: Category
+    +note: String
+    +toMap(): Map
+  }
+  class Account {
+    +id: int
+    +email: String
+    +name: String
+    +Account(id: int, email: String, name: String)
+  }
+  class Workspace {
+    +records: List
+    +progress: List
+    +alerts: List
+    +reminders: Map
+    +spent(budget: Budget): int
+    +expenses(from: String, to: String, category: Category?): List
+    +goalHistory(from: String, to: String, status: GoalStatus?): List
+  }
+}
+package "Coordination and persistence" {
+  class WorkspaceController {
+    -_account: Account?
+    -_workspace: Workspace
+    +register(email: String, name: String, password: String): Future<void>
+    +signIn(email: String, password: String): Future<void>
+    +save(input: Record, confirmed: bool): Future<int>
+    +remove(entry: Record): Future<void>
+    +retryReminders(): Future<void>
+  }
+  class SqlStore {
+    +db: Database
+    +snapshot(owner: int): Future<Workspace>
+    +createAccount(email: String, name: String, credential: String): Future<Account>
+    +jobs(owner: int, retry: bool): Future<List>
+  }
+}
+Record <|-- Commitment
+Commitment <|-- Appointment
+Commitment <|-- Event
+Record <|-- Task
+Record <|-- Goal
+Record <|-- Budget
+Record <|-- Expense
+Budget ..> Expense : matches
+Workspace "1" o-- "0..*" Record
+Account "1" -- "0..*" Record : owns
+WorkspaceController --> "0..1" Account : active
+WorkspaceController --> Workspace
+WorkspaceController --> SqlStore
+SqlStore ..> Workspace : loads
+@enduml

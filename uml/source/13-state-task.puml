@@ -1,0 +1,27 @@
+@startuml
+skinparam BackgroundColor #FFFFFF
+skinparam ArrowColor #2C655D
+skinparam shadowing false
+title ST-01 — Task lifecycle
+state "Not Started" as NS
+state "In Progress" as IP
+state "Completed" as Done
+state InitialStatus <<choice>>
+[*] --> InitialStatus : create
+InitialStatus --> NS : [Not Started]
+InitialStatus --> IP : [In Progress]
+InitialStatus --> Done : [Completed]
+NS --> IP : set In Progress
+IP --> NS : reset status
+IP --> Done : set Completed
+NS --> Done : set Completed
+Done --> NS : reopen as Not Started
+Done --> IP : reopen as In Progress
+NS --> [*] : delete
+IP --> [*] : delete
+Done --> [*] : delete
+note bottom of NS
+  Overdue is a display label for
+  unfinished tasks past their due date.
+end note
+@enduml

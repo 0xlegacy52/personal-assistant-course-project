@@ -1,0 +1,49 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam ArrowColor #2C655D
+skinparam BackgroundColor #FFFFFF
+skinparam RoundCorner 12
+title Personal Assistant — Use Case Model
+left to right direction
+actor "Personal User" as User
+actor "Android Notification\nService" as OS
+rectangle "Personal Assistant" {
+  package "Account" {
+    usecase "UC-01\nAccount access" as UC01
+    usecase "UC-02\nMaintain profile" as UC02
+  }
+  package "Planner and goals" {
+    usecase "UC-03\nManage appointments" as UC03
+    usecase "UC-04\nManage tasks" as UC04
+    usecase "UC-05\nManage goals" as UC05
+    usecase "UC-06\nManage events and reminders" as UC06
+    usecase "UC-12\nConfirm warning" as UC12
+  }
+  package "Money and insights" {
+    usecase "UC-07\nManage budgets" as UC07
+    usecase "UC-08\nManage expenses" as UC08
+    usecase "UC-09\nFinancial summary" as UC09
+    usecase "UC-10\nGoal summary" as UC10
+    usecase "UC-11\nView dashboard" as UC11
+    usecase "UC-13\nEvaluate budget" as UC13
+  }
+  UC12 ..> UC03 : <<extend>>\n[overlap]
+  UC12 ..> UC04 : <<extend>>\n[workload clash]
+  UC12 ..> UC06 : <<extend>>\n[overlap]
+  UC07 ..> UC13 : <<include>>\n[budget save]
+  UC08 ..> UC13 : <<include>>\n[expense write]
+}
+User -- UC01
+User -- UC02
+User -- UC03
+User -- UC04
+User -- UC05
+User -- UC06
+User -- UC07
+User -- UC08
+User -- UC09
+User -- UC10
+User -- UC11
+OS -- UC06
+@enduml

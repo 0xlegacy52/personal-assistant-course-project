@@ -1,0 +1,25 @@
+@startuml
+skinparam BackgroundColor #FFFFFF
+skinparam ArrowColor #2C655D
+skinparam shadowing false
+title AD-05 — Review summaries
+|Personal User|
+start
+:Open a summary and select dates;
+if (Financial summary selected?) then (yes)
+  :Choose category or All;
+else (goal history)
+  :Choose saved goal status or All;
+endif
+|Application|
+if (Range valid?) then (yes)
+  :Select owner data and apply filters;
+  if (Financial?) then (yes)
+    :Calculate exact total;
+  endif
+  :Show matching entries or empty state;
+else (no)
+  :Ask user to revise the date range;
+endif
+stop
+@enduml

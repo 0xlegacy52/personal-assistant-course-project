@@ -1,0 +1,23 @@
+@startuml
+skinparam BackgroundColor #FFFFFF
+skinparam ArrowColor #2C655D
+skinparam shadowing false
+title AD-04 — Record expense and evaluate alerts
+start
+:Enter amount, date and category;
+if (Valid input?) then (yes)
+  :Begin owner transaction and read prior totals;
+  :Save the expense;
+  while (More owned budgets?) is (yes)
+    :Calculate filtered old and new spending;
+    if (An alert condition became true?) then (yes)
+      :Append each crossed boundary;
+    endif
+  endwhile (no)
+  :Commit expense and alert entries;
+  :Show totals and new notices;
+else (no)
+  :Highlight invalid input;
+endif
+stop
+@enduml

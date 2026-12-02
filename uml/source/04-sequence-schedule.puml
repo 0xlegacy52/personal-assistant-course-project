@@ -1,0 +1,34 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam ArrowColor #2C655D
+skinparam BackgroundColor #FFFFFF
+skinparam RoundCorner 12
+title SD-02 — Save an appointment
+actor User
+boundary RecordEditor as View
+control WorkspaceController as Controller
+database SqlStore as Store
+User -> View : Submit title and interval
+View -> Controller : save(appointment)
+Controller -> Store : Begin owner transaction
+Store --> Controller : Owned records
+Controller -> Controller : Compare half-open intervals
+alt overlapping and unconfirmed
+  Controller -> Store : Roll back current operation
+  Controller --> View : ConflictWarning
+  View -> User : Show the overlapping title
+  opt owner confirms
+    User -> View : Save anyway
+    View -> Controller : save(appointment, confirmed: true)
+    Controller -> Store : Persist scoped write in new transaction
+  end
+else valid and no conflict
+  Controller -> Store : Persist scoped write
+end
+opt write committed
+  Controller -> Store : snapshot(owner)
+  Store --> Controller : Updated workspace
+  Controller --> View : Updated appointment list
+end
+@enduml

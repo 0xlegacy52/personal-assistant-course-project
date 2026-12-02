@@ -1,0 +1,6 @@
+/deliverables/
+/*.zip
+/.report-preview/
+/tools/__pycache__/
+*.log
+.DS_Store

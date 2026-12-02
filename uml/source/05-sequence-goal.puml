@@ -1,0 +1,24 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam ArrowColor #2C655D
+skinparam BackgroundColor #FFFFFF
+skinparam RoundCorner 12
+title SD-03 — Update goal and progress history
+actor User
+boundary RecordEditor as View
+control WorkspaceController as Controller
+database SqlStore as Store
+User -> View : Change progress to 100%
+View -> Controller : save(goal)
+Controller -> Controller : Normalize status to Completed
+Controller -> Store : Begin owner transaction
+Store --> Controller : Last goal state
+Controller -> Store : Save goal
+opt new goal or progress/status changed
+  Controller -> Store : Append progress snapshot
+end
+Controller -> Store : Commit and load owner workspace
+Store --> Controller : Goal and history
+Controller --> View : Render 100% and Completed
+@enduml

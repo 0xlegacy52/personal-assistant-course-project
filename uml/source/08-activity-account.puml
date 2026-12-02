@@ -1,0 +1,21 @@
+@startuml
+skinparam BackgroundColor #FFFFFF
+skinparam ArrowColor #2C655D
+skinparam shadowing false
+title AD-01 — Open a personal workspace
+|Personal User|
+start
+:Enter email and password;
+|Application|
+:Normalize email and look up account;
+if (Credentials match?) then (yes)
+  :Load the owner's workspace;
+  |Personal User|
+  :Open dashboard;
+else (no)
+  :Return generic sign-in error;
+  |Personal User|
+  :Review details and retry;
+endif
+stop
+@enduml

@@ -1,0 +1,23 @@
+@startuml
+skinparam BackgroundColor #FFFFFF
+skinparam ArrowColor #2C655D
+skinparam shadowing false
+title ST-02 — Goal lifecycle
+state Active
+state Paused
+state Completed
+state InitialStatus <<choice>>
+[*] --> InitialStatus : create
+InitialStatus --> Active : [progress < 100 and Active]
+InitialStatus --> Paused : [progress < 100 and Paused]
+InitialStatus --> Completed : [progress = 100]
+Active --> Paused : choose Paused [progress < 100]
+Paused --> Active : choose Active [progress < 100]
+Active --> Completed : save [progress = 100]
+Paused --> Completed : save [progress = 100]
+Completed --> Active : lower progress [Active]
+Completed --> Paused : lower progress [Paused]
+Active --> [*] : delete
+Paused --> [*] : delete
+Completed --> [*] : delete
+@enduml

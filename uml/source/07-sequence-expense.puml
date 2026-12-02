@@ -1,0 +1,26 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam ArrowColor #2C655D
+skinparam BackgroundColor #FFFFFF
+skinparam RoundCorner 12
+title SD-05 — Record expense and evaluate spending
+actor User
+boundary RecordEditor as View
+control WorkspaceController as Controller
+database SqlStore as Store
+User -> View : Save amount, date and category
+View -> Controller : save(expense)
+Controller -> Controller : Validate positive minor units
+Controller -> Store : Begin owner transaction and load before
+Controller -> Store : Write expense and load after
+loop each budget for current owner
+  Controller -> Controller : Compare threshold and exceeded conditions
+  opt upward crossing
+    Controller -> Store : Append threshold and/or exceeded
+  end
+end
+Controller -> Store : Commit and reload owner workspace
+Store --> Controller : Expense, totals inputs and alert log
+Controller --> View : Show result and new alerts
+@enduml

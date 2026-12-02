@@ -1,0 +1,24 @@
+@startuml
+skinparam BackgroundColor #FFFFFF
+skinparam ArrowColor #2C655D
+skinparam shadowing false
+title AD-03 — Change goal progress
+start
+:Enter goal title, progress and state;
+if (Progress within 0–100?) then (yes)
+  if (Progress equals 100?) then (yes)
+    :Set Completed;
+  else (no)
+    :Use Active or Paused;
+  endif
+  :Write goal in owner transaction;
+  if (New goal or progress/status changed?) then (yes)
+    :Append dated snapshot;
+  endif
+  :Commit;
+  :Show updated goal;
+else (no)
+  :Show validation message;
+endif
+stop
+@enduml

@@ -1,0 +1,29 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam ArrowColor #2C655D
+skinparam BackgroundColor #FFFFFF
+skinparam RoundCorner 12
+title SD-04 — Schedule an event reminder
+actor User
+boundary RecordEditor as View
+control WorkspaceController as Controller
+database SqlStore as Store
+participant AndroidReminders as Adapter
+participant "Android notification service" as OS
+User -> View : Save event with offset
+View -> Controller : save(event)
+Controller -> Store : Commit event and reminder job
+Store --> Controller : Pending job
+Controller -> Adapter : apply(job)
+Adapter -> OS : Cancel old ID and check permission
+alt permission granted and instant is future
+  Adapter -> OS : Schedule same ID at new instant
+  OS --> Adapter : Request accepted
+  Adapter --> Controller : Scheduled
+else expired, denied or failed
+  Adapter --> Controller : Failure or permission status
+end
+Controller -> Store : finishJob(owner, job, state)
+Controller --> View : Event remains saved and state appears
+@enduml

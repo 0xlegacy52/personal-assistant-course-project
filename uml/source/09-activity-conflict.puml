@@ -1,0 +1,26 @@
+@startuml
+skinparam BackgroundColor #FFFFFF
+skinparam ArrowColor #2C655D
+skinparam shadowing false
+title AD-02 — Confirm a scheduling warning
+start
+:Submit commitment or task;
+if (Inputs valid?) then (yes)
+  :Find owned overlapping commitments\nor same-day task workload;
+  if (Potential conflict?) then (yes)
+    :Display conflict details;
+    if (Owner confirms?) then (yes)
+      :Persist confirmed save;
+    else (no)
+      :Return to form with draft;
+      stop
+    endif
+  else (no)
+    :Persist save;
+  endif
+  :Refresh workspace;
+else (no)
+  :Explain invalid input;
+endif
+stop
+@enduml

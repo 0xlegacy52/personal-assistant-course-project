@@ -1,0 +1,39 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam ArrowColor #2C655D
+skinparam BackgroundColor #FFFFFF
+skinparam RoundCorner 12
+title SD-01 — Account registration and access
+actor User
+boundary AuthView as View
+control WorkspaceController as Controller
+participant PasswordHasher as Hasher
+database SqlStore as Store
+User -> View : Enter name, email, password
+View -> Controller : register(email, name, password)
+Controller -> Controller : Validate and normalize
+Controller -> Hasher : hash(password)
+Hasher --> Controller : Versioned digest
+Controller -> Store : createAccount(email, name, digest)
+alt unique account
+  Store --> Controller : Account stored
+  Controller --> View : Show sign-in
+else email already exists
+  Store --> Controller : Reject duplicate
+  Controller --> View : Show validation message
+end
+User -> View : Enter sign-in credentials
+View -> Controller : signIn(email, password)
+Controller -> Store : credentials(normalized email)
+Store --> Controller : Account and digest if found
+alt account exists and password matches
+  Controller -> Hasher : matches(password, digest)
+  Hasher --> Controller : true
+  Controller -> Store : snapshot(account.id)
+  Store --> Controller : Owner workspace
+  Controller --> View : Open dashboard
+else cannot authenticate
+  Controller --> View : Generic sign-in error
+end
+@enduml
