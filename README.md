@@ -39,4 +39,4 @@ The report generator reads the SRS, use case and test tables in `docs/` and embe
 
 ## Source repository
 
-[Personal Assistant on GitHub](https://github.com/0xlegacy52/personal-assistant-course-project) is private. Reviewers need access from the repository owner.
+[Personal Assistant on GitHub](https://github.com/0xlegacy52/personal-assistant-course-project) .
